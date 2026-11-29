@@ -104,28 +104,71 @@ def tokenize(text, min_len):
     
     return [filtered_list]
 
-
+# FINISHED PARALLEL LISTS, WORD, COUNT - IF WORD IS IN LIST, GET THE INDEX, FIND COUNT USING THE INDEX, ADD 1, ELSE, JUST APPEND WORD AND COUNT
 def count_words(words):
     """Return a list of (word, count) tuples, one for each different word,
     in alphabetical order. No dictionaries."""
-    # TODO
-    return []
+    counted_words = []
+    counts = []
+    
+    for word in words:
+        if word in counted_words:
+            index = counted_words.index(word)
+            counts[index] += 1
+        else:
+            counted_words.append(word)
+            counts.append(1)
 
+    for i in range(len(counted_words)):
+        for j in range(len(counted_words) - 1):
+            if counted_words[j] > counted_words[j+1]:
+                temp_word = counted_words[j]
+                temp_count = counts[j]
+                counted_words[j] = counted_words[j+1]
+                counts[j] = counts[j+1]
+                counted_words[j+1] = temp_word
+                counts[j+1] = temp_count
 
+    alphabetically_sorted = []
+    for i in range(len(counted_words)):
+        alphabetically_sorted.append([counted_words[i], counts[i]])
+
+    return alphabetically_sorted
+
+# FINISHED, SORTED WITH HIGHEST COUNT, ALPHABETICAL. RETURNS K NUMBER OF PAIRS
 def top_k(pairs, k):
     """pairs is an alphabetical list of (word, count) tuples.
     Return the k tuples with the highest counts, highest first.
     Tuples with the same count stay in alphabetical order.
     If there are fewer than k tuples, return all of them (ranked)."""
-    # TODO
-    return []
+    for i in range(len(pairs)):
+        for j in range(len(pairs) - 1):
+            if pairs[j][1] < pairs[j+1][1]:
+                temp = pairs[j]
+                pairs[j] = pairs[j+1]
+                pairs[j+1] = temp
+    pairs_to_be_returned = []
 
+    for i in range(k):
+        pairs_to_be_returned.append(pairs[i])
+    return [pairs_to_be_returned]
 
+# NOT YET
 def longest_word(pairs):
     """Return the longest word in pairs. If several words are equally long,
-    return the one that comes first alphabetically. Return "" if pairs is empty."""
-    # TODO
-    return ""
+    return the one that comes first alphabetically. Return "" if pairs is empty."""  
+    for i in range(len(pairs)):
+        for j in range(len(pairs) - 1):
+            if len(pairs[j][0]) < len(pairs[j+1][0]):
+                temp = pairs[j]
+                pairs[j] = pairs[j+1]
+                pairs[j+1] = temp
+    longest = pairs[0][0]
+
+    if len(pairs) > 0:
+        return (longest)
+    else:
+        return ""
 
 
 def make_fingerprint(top, kept, distinct):
