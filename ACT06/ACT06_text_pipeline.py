@@ -62,6 +62,7 @@ def signature_line(last4):
     "My signature is zero zero four two." """
 
     signature = "My signature is"
+    last4 = str(last4)
     for i in range(4):
         temp = last4[i]
         temp = int(temp)
@@ -96,13 +97,52 @@ def tokenize(text, min_len):
     """Return the list of cleaned words of text, in their original order.
     Leave out a cleaned word if it is empty, if it is in STOP_WORDS,
     or if it has fewer than min_len characters."""
-    filtered_list = []
-    cleaned_words_length = len(text)
-    for i in range(cleaned_words_length):
-        if text[i] != "" and len(text[i]) >= min_len and text[i] not in STOP_WORDS:
-            filtered_list.append(text[i])
+    # text is the list of all the sentences:
+    # what I need to do is convert all the letters to lowercase then assign it to a new list
+
+    lowercase_sentences = []
+    for i in range(len(text)):
+        lowercase_sentences.append(text[i].lower())
+
+    unsorted_list_of_words = []
     
+    # split, to get the list of words
+    for i in range(len(lowercase_sentences)):
+        temp_word = lowercase_sentences[i].split()
+        for j in range(len(temp_word)):
+            unsorted_list_of_words.append(temp_word[j])
+
+    cleaned_word = ""
+    letter = ""
+    cleaned_words_list = []
+    # next clean the words
+    for i in range(len(unsorted_list_of_words)):
+        cleaned_word = ""
+        letter = unsorted_list_of_words[i]
+        if letter.isalpha():
+            cleaned_word += letter
+        elif letter == "-":
+            if i != 0 and i != len(unsorted_list_of_words) - 1:
+                if unsorted_list_of_words[i+1].isalpha() and unsorted_list_of_words[i-1].isalpha():
+                    cleaned_word += letter
+        if cleaned_word:
+            cleaned_words_list.append(cleaned_word)
+
+    print("Cleaned words list")
+    print(cleaned_words_list)
+    
+    filtered_list = []
+    for i in range(len(cleaned_words_list)):
+        if cleaned_words_list[i] != "" and len(cleaned_words_list[i]) >= min_len and cleaned_words_list[i] not in STOP_WORDS:
+            filtered_list.append(cleaned_words_list[i])
+
+    print(filtered_list)
+    """
+    #TO DO AGAIN
     return [filtered_list]
+    """
+
+
 
 # FINISHED PARALLEL LISTS, WORD, COUNT - IF WORD IS IN LIST, GET THE INDEX, FIND COUNT USING THE INDEX, ADD 1, ELSE, JUST APPEND WORD AND COUNT
 def count_words(words):
@@ -176,8 +216,15 @@ def make_fingerprint(top, kept, distinct):
     UPPERCASE, then "-", then kept, then "-", then distinct.
     Example: make_fingerprint([("rain", 2), ("barangay", 2)], 50, 44)
     returns "RB-50-44"."""
-    # TODO
-    return ""
+    fingerprint = ""
+
+    for i in range(len(top)):
+        fingerprint += top[i][0][0].upper()
+    fingerprint += "-"
+    fingerprint += str(kept)
+    fingerprint += "-"
+    fingerprint += str(distinct)
+    return fingerprint
 
 
 # ---------------------------------------------------------------------
@@ -186,15 +233,65 @@ def make_fingerprint(top, kept, distinct):
 # ---------------------------------------------------------------------
 # TODO
 
+# helper function - put the get student number outside main, to make the main cleaner
+def get_student_number():
+    valid = False
 
+    while(not valid):
+        student_number = input("Enter your student number (YYYY-NNNNN):")
+        if(len(student_number) == 10):  
+            if student_number[:4].isdigit() and student_number[4] == "-" and student_number [5:]:
+                valid = True
+        else:
+            print("That does not look like a student number. Example: 2026-12345")
+    return student_number
+
+
+def computation_and_sentence_numbers(student_number):
+    t = int(student_number[-4:])
+    STEPS = [1, 3, 7, 9]
+    sentence_numbers = []
+    start   = t % 10
+    step    = STEPS[(t // 10) % 4]        # 
+    k       = 3 + t % 3                   # how many top words (3 to 5)
+    min_len = 2 + (t // 100) % 3          # shortest kept word (2 to 4)
+
+    for i in range(5):
+        sentence_numbers.append((start + i * step) % 10)
+    print("t:", t)
+    print("k:", k)
+    print("min_len", min_len)
+    print("sentence numbers:", sentence_numbers)
+    return t, k, min_len, sentence_numbers
+
+
+def get_corpus(sentence_numbers, signature):
+    corpus = []
+
+    for i in range(len(sentence_numbers)):
+        corpus.append(SENTENCES[sentence_numbers[i]])
+        print(corpus[i])
+    corpus.append(signature)
+    print(corpus[-1])
+    return corpus
 # ---------------------------------------------------------------------
 # MAIN PROGRAM
 # ---------------------------------------------------------------------
-# TODO 1: ask for the student number; re-ask until it looks like YYYY-NNNNN
-# TODO 2: compute t, k, min_len and the sentence numbers; print them
+# FINISHED - get student number - ask for input until it's valid
+student_number = get_student_number()      
+
+# FINISHED: compute t, k, min_len and the sentence numbers; print them
+t, k, min_len, sentence_numbers = computation_and_sentence_numbers(student_number)
+
 # TODO 3: build the corpus (5 sentences in order + signature line, one
 #         space between them) and print it
+signature = signature_line(t)
+corpus = get_corpus(sentence_numbers, signature)
+print(min_len)
+
 # TODO 4: run the pipeline (tokenize, count_words, top_k)
+filtered_list = tokenize(corpus, min_len)
+print(filtered_list)
 # TODO 5: print the Word Frequency Report (word: count, alphabetical)
 # TODO 6: print the ranked top k, the four statistics, the longest word,
 #         and the fingerprint code

@@ -1,29 +1,51 @@
-t = 1080
+SENTENCES = [
+    "Every morning, the jeepney driver waits at the corner while students buy pandesal and hot coffee.",
+    "Online learning at UPOU lets students study at night, after work, and even during the rainy season.",
+    "The rain fell on the rice fields; farmers checked the water, the seedlings, and the sky again.",
+    "Lola's sari-sari store sells rice, coffee, candles, and load for students who study online.",
+    "When the power goes out, students study by candlelight and wait for the signal to return.",
+    "A well-loved barangay tanod walks the street at night and greets every jeepney driver by name.",
+    "Typhoon signals change quickly, so the barangay posts updates online and checks on every family.",
+    "Farmers sell their rice at the market, then buy coffee and pandesal before the long ride home.",
+    "Students who learn to code write small programs, test them, fix them, and test them again!",
+    "At the end of the day, the market closes, the rain stops, and the jeepney ride home begins.",
+]
 
-start   = t % 10                  # % means remainder after division
-step    = 1
-k       = 3 + t % 3               # how many top words you report
-min_len = 2 + (t // 100) % 3      # shortest word length that is kept
+
+print("==========================enter student number=================")
+
+valid = False
+
+while(not valid):
+    student_number = input("Enter your student number (YYYY-NNNNN):")
+    if(len(student_number) == 10):  
+        if student_number[:4].isdigit() and student_number[4] == "-" and student_number [5:]:
+           valid = True
+    else:
+        print("That does not look like a student number. Example: 2026-12345")
+
+print("student number:", student_number)
+
+
+print("========================compute===================")
+# TODO 2: compute t, k, min_len and the sentence numbers; print them
+
+t = int(student_number[-4:])
 STEPS = [1, 3, 7, 9]
+sentence_numbers = []
+start   = t % 10
+step    = STEPS[(t // 10) % 4]        # 
+k       = 3 + t % 3                   # how many top words (3 to 5)
+min_len = 2 + (t // 100) % 3          # shortest kept word (2 to 4)
+
+for i in range(5):
+    sentence_numbers.append((start + i * step) % 10)
 
 print("t:", t)
-print("start", start)
-print("step:", step)
 print("k:", k)
 print("min_len", min_len)
+print("sentence numbers:", sentence_numbers)
 
-
-sentence_numbers1 =(start + 0 * step) % 10
-sentence_numbers2 =(start + 1 * step) % 10
-sentence_numbers3 =(start + 2 * step) % 10
-sentence_numbers4 =(start + 3 * step) % 10
-sentence_numbers5 =(start + 4 * step) % 10
-
-print(sentence_numbers1)
-print(sentence_numbers2)
-print(sentence_numbers3)
-print(sentence_numbers4)
-print(sentence_numbers5)
 
 print("====================================")
 start   = t % 10                  # % means remainder after division
@@ -40,23 +62,6 @@ print("start", start)
 print("step:", step)
 print("k:", k)
 print("min_len", min_len)
-
-
-print("==================== MY SIGNATURE IS ===============================")
-last4 = str(1080)
-
-DIGIT_WORDS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"]
-
-signature = "My signature is"
-for i in range(4):
-    temp = last4[i]
-    temp = int(temp)
-    signature += " "
-    signature += DIGIT_WORDS[temp]
-signature += "."
-
-print(signature)
-
 
 
 print("================== CLEANED WORD ==================================")
@@ -151,7 +156,6 @@ print(pairs_to_be_returned)
 print("=====================longestword============")
 
 
-
 for i in range(len(alphabetically_sorted)):
     for j in range(len(alphabetically_sorted) - 1):
         if len(alphabetically_sorted[j][0]) < len(alphabetically_sorted[j+1][0]):
@@ -161,3 +165,54 @@ for i in range(len(alphabetically_sorted)):
 longest = alphabetically_sorted[0][0]
 
 print(longest)
+
+print("=====================make fingerprint============")
+
+"""Return the first letters of the words in top, in order and in
+UPPERCASE, then "-", then kept, then "-", then distinct.
+Example: make_fingerprint([("rain", 2), ("barangay", 2)], 50, 44)
+returns "RB-50-44"."""
+# TODO
+fingerprint = ""
+top = [("rain", 2), ("barangay", 2)]
+kept = 50
+distinct = 44
+
+
+
+for i in range(len(top)):
+    fingerprint += top[i][0][0].upper()
+fingerprint += "-"
+fingerprint += str(kept)
+fingerprint += "-"
+fingerprint += str(distinct)
+
+print(fingerprint)
+
+
+print("==================== MY SIGNATURE IS ===============================")
+last4 = str(t)
+
+DIGIT_WORDS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"]
+
+signature = "My signature is"
+for i in range(4):
+    temp = last4[i]
+    temp = int(temp)
+    signature += " "
+    signature += DIGIT_WORDS[temp]
+signature += "."
+
+print(signature)
+
+print("==================YOUR CORPUS================")
+# TODO 3: build the corpus (5 sentences in order + signature line, one
+#         space between them) and print it
+
+corpus = []
+
+for i in range(len(sentence_numbers)):
+    corpus.append(SENTENCES[sentence_numbers[i]])
+    print(corpus[i])
+corpus.append(signature)
+print(corpus[-1])
