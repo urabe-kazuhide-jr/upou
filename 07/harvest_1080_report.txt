@@ -1,0 +1,16 @@
+Accepted: 6
+rejected: 8
+wrong_field_count: 2
+missing_field: 1
+bad_number: 3
+duplicate_id: 0
+blank_line: 2
+Crop totals:
+kalabasa: 8
+kamatis: 11
+kangkong: 9
+pechay: 18
+sitaw: 5
+Top crop: pechay (18)
+Busiest household: Aquino (1)
+Total harvest: 51

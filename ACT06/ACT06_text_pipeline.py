@@ -50,7 +50,7 @@ def pick_indices(t):
     for i in range(5):
         sentence_numbers.append((start + i * step) % 10)
 
-    return [sentence_numbers]
+    return sentence_numbers
 
 
 # FINISHED - MY SIGNATURE IS ONE TWO THREE FOUR.
@@ -77,20 +77,20 @@ def clean_word(word):
     """Return word in lowercase, keeping only letters and hyphens,
     with any hyphens at the very start or end removed.
     Example: clean_word('"Sari-sari,') returns 'sari-sari'."""
-    word_length = len(word)
+  
     word = word.lower()
     cleaned_word = ""
 
-    for i in range(word_length):
+    for i in range(len(word)):
         letter = word[i]
         if letter.isalpha():
             cleaned_word += letter
         elif letter == "-":
-            if i != 0 and i != word_length - 1:
+            if i != 0 and i != len(word) - 1:
                 if word[i+1].isalpha() and word[i-1].isalpha():
                     cleaned_word += letter
 
-    return clean_word
+    return cleaned_word
 
 # FINISHED RETURNS THE LIST OF CLEANED WORDS, ALL EXCEPTIONS REMOVED
 def tokenize(text, min_len):
@@ -99,50 +99,17 @@ def tokenize(text, min_len):
     or if it has fewer than min_len characters."""
     # text is the list of all the sentences:
     # what I need to do is convert all the letters to lowercase then assign it to a new list
-
-    lowercase_sentences = []
-    for i in range(len(text)):
-        lowercase_sentences.append(text[i].lower())
-
-    unsorted_list_of_words = []
-    
-    # split, to get the list of words
-    for i in range(len(lowercase_sentences)):
-        temp_word = lowercase_sentences[i].split()
-        for j in range(len(temp_word)):
-            unsorted_list_of_words.append(temp_word[j])
-
-    cleaned_word = ""
-    letter = ""
-    cleaned_words_list = []
-    # next clean the words
-    for i in range(len(unsorted_list_of_words)):
-        cleaned_word = ""
-        letter = unsorted_list_of_words[i]
-        if letter.isalpha():
-            cleaned_word += letter
-        elif letter == "-":
-            if i != 0 and i != len(unsorted_list_of_words) - 1:
-                if unsorted_list_of_words[i+1].isalpha() and unsorted_list_of_words[i-1].isalpha():
-                    cleaned_word += letter
-        if cleaned_word:
-            cleaned_words_list.append(cleaned_word)
-
-    print("Cleaned words list")
-    print(cleaned_words_list)
-    
     filtered_list = []
-    for i in range(len(cleaned_words_list)):
-        if cleaned_words_list[i] != "" and len(cleaned_words_list[i]) >= min_len and cleaned_words_list[i] not in STOP_WORDS:
-            filtered_list.append(cleaned_words_list[i])
 
-    print(filtered_list)
-    """
-    #TO DO AGAIN
-    return [filtered_list]
-    """
-
-
+    # Split the sentences into words and clean them
+    temp_words = text.split()
+    for i in range(len(temp_words)):
+        cleaned_word = clean_word(temp_words[i])
+        if cleaned_word != "":
+            if cleaned_word not in STOP_WORDS:
+                if len(cleaned_word) >= min_len:
+                    filtered_list.append(cleaned_word)
+    return filtered_list
 
 # FINISHED PARALLEL LISTS, WORD, COUNT - IF WORD IS IN LIST, GET THE INDEX, FIND COUNT USING THE INDEX, ADD 1, ELSE, JUST APPEND WORD AND COUNT
 def count_words(words):
@@ -171,7 +138,7 @@ def count_words(words):
 
     alphabetically_sorted = []
     for i in range(len(counted_words)):
-        alphabetically_sorted.append([counted_words[i], counts[i]])
+        alphabetically_sorted.append((counted_words[i], counts[i]))
 
     return alphabetically_sorted
 
@@ -181,35 +148,39 @@ def top_k(pairs, k):
     Return the k tuples with the highest counts, highest first.
     Tuples with the same count stay in alphabetical order.
     If there are fewer than k tuples, return all of them (ranked)."""
-    for i in range(len(pairs)):
-        for j in range(len(pairs) - 1):
-            if pairs[j][1] < pairs[j+1][1]:
-                temp = pairs[j]
-                pairs[j] = pairs[j+1]
-                pairs[j+1] = temp
+    temp_pairs = pairs[:]
+    for i in range(len(temp_pairs)):
+        for j in range(len(temp_pairs) - 1):
+            if temp_pairs[j][1] < temp_pairs[j+1][1]:
+                temp = temp_pairs[j]
+                temp_pairs[j] = temp_pairs[j+1]
+                temp_pairs[j+1] = temp
     pairs_to_be_returned = []
 
-    for i in range(k):
-        pairs_to_be_returned.append(pairs[i])
-    return [pairs_to_be_returned]
+    if k > len(temp_pairs):
+        k = len(temp_pairs)
 
-# NOT YET
+    for i in range(k):
+        pairs_to_be_returned.append(temp_pairs[i])
+
+    return pairs_to_be_returned
+
+# FINISHED: LONGEST WORD
 def longest_word(pairs):
     """Return the longest word in pairs. If several words are equally long,
     return the one that comes first alphabetically. Return "" if pairs is empty."""  
+    longest = ""
+
     for i in range(len(pairs)):
-        for j in range(len(pairs) - 1):
-            if len(pairs[j][0]) < len(pairs[j+1][0]):
-                temp = pairs[j]
-                pairs[j] = pairs[j+1]
-                pairs[j+1] = temp
-    longest = pairs[0][0]
+        word = pairs[i][0]
 
-    if len(pairs) > 0:
-        return (longest)
-    else:
-        return ""
+        if len(word) > len(longest):
+            longest = word
 
+        elif len(word) == len(longest):
+            if word < longest:
+                longest = word
+    return longest
 
 def make_fingerprint(top, kept, distinct):
     """Return the first letters of the words in top, in order and in
@@ -237,13 +208,14 @@ def make_fingerprint(top, kept, distinct):
 def get_student_number():
     valid = False
 
-    while(not valid):
+    while not valid:
         student_number = input("Enter your student number (YYYY-NNNNN):")
         if(len(student_number) == 10):  
-            if student_number[:4].isdigit() and student_number[4] == "-" and student_number [5:]:
+            if student_number[:4].isdigit() and student_number[4] == "-" and student_number [5:].isdigit():
                 valid = True
         else:
             print("That does not look like a student number. Example: 2026-12345")
+    print()
     return student_number
 
 
@@ -258,21 +230,20 @@ def computation_and_sentence_numbers(student_number):
 
     for i in range(5):
         sentence_numbers.append((start + i * step) % 10)
-    print("t:", t)
-    print("k:", k)
-    print("min_len", min_len)
-    print("sentence numbers:", sentence_numbers)
+    print("t = ", t, "| k = ", k, "| min_len = ", min_len, "| sentences = ", sentence_numbers)
+    print("")
     return t, k, min_len, sentence_numbers
 
 
 def get_corpus(sentence_numbers, signature):
     corpus = []
-
+    print("Your corpus: ")
     for i in range(len(sentence_numbers)):
         corpus.append(SENTENCES[sentence_numbers[i]])
-        print(corpus[i])
+        print("    ",corpus[i])
     corpus.append(signature)
-    print(corpus[-1])
+    print("    ",corpus[-1])
+    corpus = " ".join(corpus)
     return corpus
 # ---------------------------------------------------------------------
 # MAIN PROGRAM
@@ -283,17 +254,71 @@ student_number = get_student_number()
 # FINISHED: compute t, k, min_len and the sentence numbers; print them
 t, k, min_len, sentence_numbers = computation_and_sentence_numbers(student_number)
 
-# TODO 3: build the corpus (5 sentences in order + signature line, one
+# FINISHED: build the corpus (5 sentences in order + signature line, one
 #         space between them) and print it
-signature = signature_line(t)
+signature = signature_line(student_number[-4:])
 corpus = get_corpus(sentence_numbers, signature)
-print(min_len)
 
-# TODO 4: run the pipeline (tokenize, count_words, top_k)
+# FINISHED: run the pipeline (tokenize, count_words, top_k)
 filtered_list = tokenize(corpus, min_len)
-print(filtered_list)
-# TODO 5: print the Word Frequency Report (word: count, alphabetical)
-# TODO 6: print the ranked top k, the four statistics, the longest word,
+# FINISHED: print the Word Frequency Report (word: count, alphabetical)
+counted_words = count_words(filtered_list)
+# FINISHED: print the ranked top k, the four statistics, the longest word,
 #         and the fingerprint code
-# TODO 7: look-up loop: ask for a word, clean it, print its count and
+top_k_words = top_k(counted_words, k)
+
+# stats
+characters = len(corpus)
+raw_words = len(corpus.split())
+kept = len(filtered_list)
+distinct = len(counted_words)
+
+print("Word Frequency Report")
+
+for word, count in counted_words:
+    print(word, ":", count)
+
+print("")
+
+print("Top", k, "words:")
+c = 0   
+for word, count in top_k_words:
+    c += 1
+    print(c, ". ", word, "(", count, ")")
+print("")
+
+print("Characters:", characters, "Raw words:", raw_words, "Kept words:", kept, "Distinct words:", distinct)
+# longest word
+longest = longest_word(counted_words)
+print("Longest word:", longest)
+
+# fingerprint
+fingerprint = make_fingerprint(top_k_words, kept, distinct)
+print("Fingerprint:", fingerprint)
+print("")   
+
+# FINISHED: look-up loop: ask for a word, clean it, print its count and
 #         positions (the first kept word is position 1); stop on Enter
+
+
+valid = False
+while not valid:
+    found = False
+    word = input("Look up a word (press Enter to stop): ")
+    if word == "":
+        print("Done. Salamat!")
+        valid = True
+    else:
+        cleaned_word = clean_word(word)
+        count = 0
+        positions = []
+
+        for i in range(len(filtered_list)):
+            if cleaned_word == filtered_list[i]:
+                count += 1
+                positions.append(i + 1)
+                
+        if count > 0:
+            print("'", cleaned_word, "' appears", count, "time(s), at position(s):", positions)
+        else:
+            print("'", cleaned_word, "' is not among the kept words.")
