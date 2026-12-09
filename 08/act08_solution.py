@@ -67,8 +67,12 @@ def find_all(items, target):
     to right, or [] if it is not there.
     Example: find_all([2, 9, 2, 2], 2) returns [0, 2, 3]."""
     # TODO
-    return None
+    index_found = []
+    for index in range(len(items)):
+        if items[index] == target:
+            index_found.append(index)
 
+    return index_found
 
 def selection_sort(items):
     """Do NOT change items. Make a copy (for example with list(items)) and
@@ -80,8 +84,20 @@ def selection_sort(items):
     Return the tuple (sorted_copy, swaps).
     Example: selection_sort([5, 4, 3, 2, 1]) returns ([1, 2, 3, 4, 5], 2)."""
     # TODO
-    return None
-
+    sorted_copy = items[:]
+    swaps = 0
+    for i in range(len(sorted_copy) - 1):
+        temp_lowest = sorted_copy[i]
+        temp_index = i
+        for j in range(i+1, len(sorted_copy)):
+            if temp_lowest > sorted_copy[j]:
+                temp_lowest = sorted_copy[j]
+                temp_index = j
+        if temp_index != i:
+            sorted_copy[temp_index] = sorted_copy[i]
+            sorted_copy[i] = temp_lowest
+            swaps += 1
+    return sorted_copy, swaps
 
 def binary_search(items, target):
     """items must be SORTED from smallest to largest. Use low = 0 and
