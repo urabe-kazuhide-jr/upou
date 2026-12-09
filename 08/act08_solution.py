@@ -1,7 +1,7 @@
 # CMSC 202 ACT-08 (BONUS): From-Scratch Search & Sort Lab + Problem Set
 # act08_solution.py - Problem Set skeleton
 #
-# Student number: ____________   Name: ______________________
+# Student number: 2026-31080   Name: Kazuhide Jr. Urabe
 #
 # Complete every part marked TODO. Do not rename the functions or change
 # their parameters. Do not change the GIVEN parts or the 15 print lines.
@@ -59,7 +59,7 @@ def linear_search(items, target):
         index += 1
     if still_searching:
         return (-1, looks)
-    return (looks, index)
+    return (index - 1, looks)
 
 
 def find_all(items, target):
@@ -106,8 +106,20 @@ def binary_search(items, target):
     (mid, looks); smaller -> low = mid + 1; bigger -> high = mid - 1.
     If the loop ends, return (-1, looks).
     Example: binary_search([1, 3, 5, 7, 9, 11, 13], 13) returns (6, 3)."""
-    # TODO
-    return None
+    looks = 0
+    low = 0
+    high = len(items) - 1
+    while low <= high:
+        mid = (low + high) // 2
+        looks += 1
+        if items[mid] == target:
+            return (mid, looks)
+        elif items[mid] < target:
+            low = mid +1
+        elif items[mid] > target:
+            high = mid -1
+
+    return (-1, looks)
 
 
 # ---------------------------------------------------------------------
@@ -125,25 +137,25 @@ big_target = t % 1000 + 1
 # ---------------------------------------------------------------------
 # P1 - Search your unsorted list with linear search
 # ---------------------------------------------------------------------
-linear_in = (-1, 0)     # TODO: call linear_search with prices and x_in
-linear_out = (-1, 0)    # TODO: call linear_search with prices and x_out
-all_in = []             # TODO: call find_all with prices and x_in
+linear_in = linear_search(prices, x_in)     # TODO: call linear_search with prices and x_in
+linear_out = linear_search(prices, x_out)    # TODO: call linear_search with prices and x_out
+all_in = find_all(prices, x_in)             # TODO: call find_all with prices and x_in
 
 # ---------------------------------------------------------------------
 # P2 - Sort, then search the sorted list with binary search
 # ---------------------------------------------------------------------
-sorted_prices = []      # TODO: call selection_sort with prices; it returns
-swaps = 0               # TODO: ... the sorted copy AND the number of swaps
-sorted_check = (False, False)   # TODO: (is_sorted(prices), is_sorted(sorted_prices))
-binary_in = (-1, 0)     # TODO: call binary_search with sorted_prices and x_in
-binary_out = (-1, 0)    # TODO: call binary_search with sorted_prices and x_out
+sorted_prices, swaps = selection_sort(prices)      # TODO: call selection_sort with prices; it returns
+                                                # TODO: ... the sorted copy AND the number of swaps
+sorted_check = (is_sorted(prices), is_sorted(sorted_prices))   # TODO: (is_sorted(prices), is_sorted(sorted_prices))
+binary_in = binary_search(sorted_prices, x_in)     # TODO: call binary_search with sorted_prices and x_in
+binary_out = binary_search(sorted_prices, x_out)     # TODO: call binary_search with sorted_prices and x_out
 
 # ---------------------------------------------------------------------
 # P3 - The big list: linear search vs binary search
 # ---------------------------------------------------------------------
-big_linear = (-1, 0)    # TODO: call linear_search with big and big_target
-big_binary = (-1, 0)    # TODO: call binary_search with big and big_target
-check = ""              # TODO: swaps, then the looks of linear_in, binary_in,
+big_linear = linear_search(big, big_target)    # TODO: call linear_search with big and big_target
+big_binary = binary_search(big, big_target)    # TODO: call binary_search with big and big_target
+check = str(swaps) + "-" + str(linear_in[1]) + "-" + str(binary_in[1]) + "-" + str(binary_out[1]) + "-" + str(big_binary[1])              # TODO: swaps, then the looks of linear_in, binary_in,
                         #       binary_out, and big_binary, joined by "-"
                         #       (for example "6-4-2-3-10")
 
@@ -171,7 +183,7 @@ print("CHECK:", check)
 # Set RUN_MY_TESTS = True while you work. You may leave it True or False
 # when you submit. Do not start these print lines with the labels above.
 # ---------------------------------------------------------------------
-RUN_MY_TESTS = False
+RUN_MY_TESTS = True
 if RUN_MY_TESTS:
     print("--- my tests ---")
     # TODO: your LA-08 test cases, for example:
